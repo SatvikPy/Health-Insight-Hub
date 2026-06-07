@@ -1,0 +1,2 @@
+- [HMS DB decisions](hms-db-decisions.md) — appointment enum is APPROVED (not CONFIRMED); prescriptions linked only via appointmentId (NOT NULL); medicalReports uses uploadedAt; bills dueDate/paidAt are text columns.
+- [HMS auth pattern](hms-auth-pattern.md) — JWT stored in localStorage; configureApi() wires token getter into Orval-generated hooks; passwordHash is the field name (not password) in usersTable.

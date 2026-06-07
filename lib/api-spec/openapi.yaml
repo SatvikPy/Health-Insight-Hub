@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Hospital Management & AI Disease Prediction System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: patients
+    description: Patient management
+  - name: doctors
+    description: Doctor management
+  - name: appointments
+    description: Appointment management
+  - name: prescriptions
+    description: Prescription management
+  - name: medical-reports
+    description: Medical report management
+  - name: billing
+    description: Billing management
+  - name: ai
+    description: AI-powered features
+  - name: analytics
+    description: Dashboard analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +43,859 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/refresh:
+    post:
+      operationId: refreshToken
+      tags: [auth]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenInput"
+      responses:
+        "200":
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # PATIENTS
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      summary: List all patients
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: bloodGroup
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientListResponse"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      summary: Create a new patient profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientInput"
+      responses:
+        "201":
+          description: Patient created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+
+  /patients/{id}:
+    get:
+      operationId: getPatient
+      tags: [patients]
+      summary: Get a patient by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patient details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+    patch:
+      operationId: updatePatient
+      tags: [patients]
+      summary: Update a patient
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientUpdate"
+      responses:
+        "200":
+          description: Patient updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+    delete:
+      operationId: deletePatient
+      tags: [patients]
+      summary: Delete a patient
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Patient deleted
+
+  # DOCTORS
+  /doctors:
+    get:
+      operationId: listDoctors
+      tags: [doctors]
+      summary: List all doctors
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: specialization
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorListResponse"
+    post:
+      operationId: createDoctor
+      tags: [doctors]
+      summary: Create a doctor profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorInput"
+      responses:
+        "201":
+          description: Doctor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}:
+    get:
+      operationId: getDoctor
+      tags: [doctors]
+      summary: Get a doctor by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctor details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+    patch:
+      operationId: updateDoctor
+      tags: [doctors]
+      summary: Update a doctor
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorUpdate"
+      responses:
+        "200":
+          description: Doctor updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+    delete:
+      operationId: deleteDoctor
+      tags: [doctors]
+      summary: Delete a doctor
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Doctor deleted
+
+  # APPOINTMENTS
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List appointments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: patientId
+          in: query
+          schema:
+            type: integer
+        - name: doctorId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppointmentListResponse"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Book an appointment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      summary: Get appointment by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update appointment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Appointment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    delete:
+      operationId: deleteAppointment
+      tags: [appointments]
+      summary: Cancel/delete appointment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Appointment deleted
+
+  # PRESCRIPTIONS
+  /prescriptions:
+    get:
+      operationId: listPrescriptions
+      tags: [prescriptions]
+      summary: List prescriptions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: appointmentId
+          in: query
+          schema:
+            type: integer
+        - name: patientId
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of prescriptions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrescriptionListResponse"
+    post:
+      operationId: createPrescription
+      tags: [prescriptions]
+      summary: Create a prescription
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrescriptionInput"
+      responses:
+        "201":
+          description: Prescription created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+
+  /prescriptions/{id}:
+    get:
+      operationId: getPrescription
+      tags: [prescriptions]
+      summary: Get prescription by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prescription details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+    patch:
+      operationId: updatePrescription
+      tags: [prescriptions]
+      summary: Update a prescription
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrescriptionUpdate"
+      responses:
+        "200":
+          description: Prescription updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+
+  # MEDICAL REPORTS
+  /medical-reports:
+    get:
+      operationId: listMedicalReports
+      tags: [medical-reports]
+      summary: List medical reports
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: patientId
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of medical reports
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalReportListResponse"
+    post:
+      operationId: createMedicalReport
+      tags: [medical-reports]
+      summary: Upload a medical report
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalReportInput"
+      responses:
+        "201":
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalReport"
+
+  /medical-reports/{id}:
+    get:
+      operationId: getMedicalReport
+      tags: [medical-reports]
+      summary: Get medical report by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Medical report details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalReport"
+    delete:
+      operationId: deleteMedicalReport
+      tags: [medical-reports]
+      summary: Delete a medical report
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Report deleted
+
+  # BILLING
+  /billing:
+    get:
+      operationId: listBills
+      tags: [billing]
+      summary: List bills
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: patientId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of bills
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillListResponse"
+    post:
+      operationId: createBill
+      tags: [billing]
+      summary: Create a bill
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillInput"
+      responses:
+        "201":
+          description: Bill created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+
+  /billing/{id}:
+    get:
+      operationId: getBill
+      tags: [billing]
+      summary: Get bill by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bill details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+    patch:
+      operationId: updateBill
+      tags: [billing]
+      summary: Update bill (mark as paid etc.)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillUpdate"
+      responses:
+        "200":
+          description: Bill updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+
+  # ANALYTICS
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Get admin dashboard statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/revenue:
+    get:
+      operationId: getRevenueReport
+      tags: [analytics]
+      summary: Get revenue report
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [week, month, year]
+      responses:
+        "200":
+          description: Revenue report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevenueReport"
+
+  /analytics/appointments-summary:
+    get:
+      operationId: getAppointmentsSummary
+      tags: [analytics]
+      summary: Get appointments summary by status and month
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Appointments summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppointmentsSummary"
+
+  # AI ENDPOINTS
+  /ai/predict-disease:
+    post:
+      operationId: predictDisease
+      tags: [ai]
+      summary: Predict disease from symptoms
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiseasePredictionInput"
+      responses:
+        "200":
+          description: Disease prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiseasePredictionResult"
+
+  /ai/recommend-doctor:
+    post:
+      operationId: recommendDoctor
+      tags: [ai]
+      summary: Recommend a specialist for a disease
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorRecommendationInput"
+      responses:
+        "200":
+          description: Doctor recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorRecommendationResult"
+
+  /ai/analyze-report:
+    post:
+      operationId: analyzeReport
+      tags: [ai]
+      summary: Analyze a medical report text
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportAnalysisInput"
+      responses:
+        "200":
+          description: Report analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportAnalysisResult"
+
+  /ai/chatbot:
+    post:
+      operationId: medicalChatbot
+      tags: [ai]
+      summary: Medical AI chatbot
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatbotInput"
+      responses:
+        "200":
+          description: Chatbot response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatbotResponse"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +905,829 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # AUTH SCHEMAS
+    RegisterInput:
+      type: object
+      required: [username, email, password, role]
+      properties:
+        username:
+          type: string
+          minLength: 3
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [PATIENT, DOCTOR, ADMIN]
+        phone:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    RefreshTokenInput:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - accessToken
+        - refreshToken
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [PATIENT, DOCTOR, ADMIN]
+        phone:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - username
+        - email
+        - role
+        - createdAt
+
+    # PATIENT SCHEMAS
+    Patient:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        age:
+          type: ["integer", "null"]
+        gender:
+          type: ["string", "null"]
+          enum: [male, female, other, null]
+        bloodGroup:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        medicalHistory:
+          type: ["string", "null"]
+        emergencyContact:
+          type: ["string", "null"]
+        user:
+          $ref: "#/components/schemas/User"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - createdAt
+
+    PatientInput:
+      type: object
+      required: [userId]
+      properties:
+        userId:
+          type: integer
+        age:
+          type: ["integer", "null"]
+        gender:
+          type: ["string", "null"]
+        bloodGroup:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        medicalHistory:
+          type: ["string", "null"]
+        emergencyContact:
+          type: ["string", "null"]
+
+    PatientUpdate:
+      type: object
+      properties:
+        age:
+          type: ["integer", "null"]
+        gender:
+          type: ["string", "null"]
+        bloodGroup:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        medicalHistory:
+          type: ["string", "null"]
+        emergencyContact:
+          type: ["string", "null"]
+
+    PatientListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Patient"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    # DOCTOR SCHEMAS
+    Doctor:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        specialization:
+          type: string
+        experience:
+          type: ["integer", "null"]
+        qualification:
+          type: ["string", "null"]
+        availability:
+          type: ["string", "null"]
+        consultationFee:
+          type: ["number", "null"]
+        bio:
+          type: ["string", "null"]
+        user:
+          $ref: "#/components/schemas/User"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - specialization
+        - createdAt
+
+    DoctorInput:
+      type: object
+      required: [userId, specialization]
+      properties:
+        userId:
+          type: integer
+        specialization:
+          type: string
+        experience:
+          type: ["integer", "null"]
+        qualification:
+          type: ["string", "null"]
+        availability:
+          type: ["string", "null"]
+        consultationFee:
+          type: ["number", "null"]
+        bio:
+          type: ["string", "null"]
+
+    DoctorUpdate:
+      type: object
+      properties:
+        specialization:
+          type: string
+        experience:
+          type: ["integer", "null"]
+        qualification:
+          type: ["string", "null"]
+        availability:
+          type: ["string", "null"]
+        consultationFee:
+          type: ["number", "null"]
+        bio:
+          type: ["string", "null"]
+
+    DoctorListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Doctor"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    # APPOINTMENT SCHEMAS
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+        appointmentDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [PENDING, APPROVED, COMPLETED, CANCELLED]
+        notes:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
+        patient:
+          $ref: "#/components/schemas/Patient"
+        doctor:
+          $ref: "#/components/schemas/Doctor"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - patientId
+        - doctorId
+        - appointmentDate
+        - status
+        - createdAt
+
+    AppointmentInput:
+      type: object
+      required: [patientId, doctorId, appointmentDate]
+      properties:
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+        appointmentDate:
+          type: string
+          format: date-time
+        notes:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        appointmentDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [PENDING, APPROVED, COMPLETED, CANCELLED]
+        notes:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
+
+    AppointmentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Appointment"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    # PRESCRIPTION SCHEMAS
+    Prescription:
+      type: object
+      properties:
+        id:
+          type: integer
+        appointmentId:
+          type: integer
+        medicines:
+          type: string
+        instructions:
+          type: ["string", "null"]
+        diagnosis:
+          type: ["string", "null"]
+        appointment:
+          $ref: "#/components/schemas/Appointment"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - appointmentId
+        - medicines
+        - createdAt
+
+    PrescriptionInput:
+      type: object
+      required: [appointmentId, medicines]
+      properties:
+        appointmentId:
+          type: integer
+        medicines:
+          type: string
+        instructions:
+          type: ["string", "null"]
+        diagnosis:
+          type: ["string", "null"]
+
+    PrescriptionUpdate:
+      type: object
+      properties:
+        medicines:
+          type: string
+        instructions:
+          type: ["string", "null"]
+        diagnosis:
+          type: ["string", "null"]
+
+    PrescriptionListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prescription"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    # MEDICAL REPORT SCHEMAS
+    MedicalReport:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        reportType:
+          type: ["string", "null"]
+        reportFile:
+          type: ["string", "null"]
+        summary:
+          type: ["string", "null"]
+        abnormalValues:
+          type: ["string", "null"]
+        uploadedAt:
+          type: string
+          format: date-time
+        patient:
+          $ref: "#/components/schemas/Patient"
+      required:
+        - id
+        - patientId
+        - uploadedAt
+
+    MedicalReportInput:
+      type: object
+      required: [patientId]
+      properties:
+        patientId:
+          type: integer
+        reportType:
+          type: ["string", "null"]
+        reportFile:
+          type: ["string", "null"]
+        summary:
+          type: ["string", "null"]
+        abnormalValues:
+          type: ["string", "null"]
+
+    MedicalReportListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedicalReport"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    # BILLING SCHEMAS
+    Bill:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        appointmentId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [PENDING, PAID, CANCELLED]
+        description:
+          type: ["string", "null"]
+        dueDate:
+          type: ["string", "null"]
+        paidAt:
+          type: ["string", "null"]
+        patient:
+          $ref: "#/components/schemas/Patient"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - patientId
+        - amount
+        - status
+        - createdAt
+
+    BillInput:
+      type: object
+      required: [patientId, amount]
+      properties:
+        patientId:
+          type: integer
+        appointmentId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        description:
+          type: ["string", "null"]
+        dueDate:
+          type: ["string", "null"]
+
+    BillUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [PENDING, PAID, CANCELLED]
+        amount:
+          type: number
+        description:
+          type: ["string", "null"]
+        paidAt:
+          type: ["string", "null"]
+
+    BillListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bill"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    # ANALYTICS SCHEMAS
+    DashboardStats:
+      type: object
+      properties:
+        totalPatients:
+          type: integer
+        totalDoctors:
+          type: integer
+        totalAppointments:
+          type: integer
+        appointmentsToday:
+          type: integer
+        pendingAppointments:
+          type: integer
+        completedAppointments:
+          type: integer
+        totalRevenue:
+          type: number
+        revenueThisMonth:
+          type: number
+        newPatientsThisMonth:
+          type: integer
+        appointmentsByStatus:
+          type: array
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+              count:
+                type: integer
+            required:
+              - status
+              - count
+        topDoctors:
+          type: array
+          items:
+            type: object
+            properties:
+              doctorId:
+                type: integer
+              name:
+                type: string
+              specialization:
+                type: string
+              appointmentCount:
+                type: integer
+            required:
+              - doctorId
+              - name
+              - specialization
+              - appointmentCount
+      required:
+        - totalPatients
+        - totalDoctors
+        - totalAppointments
+        - appointmentsToday
+        - pendingAppointments
+        - completedAppointments
+        - totalRevenue
+        - revenueThisMonth
+        - newPatientsThisMonth
+        - appointmentsByStatus
+        - topDoctors
+
+    RevenueReport:
+      type: object
+      properties:
+        period:
+          type: string
+        totalRevenue:
+          type: number
+        paidCount:
+          type: integer
+        pendingCount:
+          type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              revenue:
+                type: number
+              count:
+                type: integer
+            required:
+              - label
+              - revenue
+              - count
+      required:
+        - period
+        - totalRevenue
+        - paidCount
+        - pendingCount
+        - data
+
+    AppointmentsSummary:
+      type: object
+      properties:
+        byStatus:
+          type: array
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+              count:
+                type: integer
+            required:
+              - status
+              - count
+        byMonth:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+              count:
+                type: integer
+            required:
+              - month
+              - count
+        bySpecialization:
+          type: array
+          items:
+            type: object
+            properties:
+              specialization:
+                type: string
+              count:
+                type: integer
+            required:
+              - specialization
+              - count
+      required:
+        - byStatus
+        - byMonth
+        - bySpecialization
+
+    # AI SCHEMAS
+    DiseasePredictionInput:
+      type: object
+      required: [symptoms]
+      properties:
+        symptoms:
+          type: array
+          items:
+            type: string
+
+    DiseasePredictionResult:
+      type: object
+      properties:
+        disease:
+          type: string
+        confidence:
+          type: number
+        description:
+          type: string
+        precautions:
+          type: array
+          items:
+            type: string
+        recommendedSpecialist:
+          type: string
+      required:
+        - disease
+        - confidence
+        - description
+        - precautions
+        - recommendedSpecialist
+
+    DoctorRecommendationInput:
+      type: object
+      required: [disease]
+      properties:
+        disease:
+          type: string
+
+    DoctorRecommendationResult:
+      type: object
+      properties:
+        specialist:
+          type: string
+        reasoning:
+          type: string
+        matchingDoctors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Doctor"
+      required:
+        - specialist
+        - reasoning
+        - matchingDoctors
+
+    ReportAnalysisInput:
+      type: object
+      required: [reportText]
+      properties:
+        reportText:
+          type: string
+        reportType:
+          type: ["string", "null"]
+
+    ReportAnalysisResult:
+      type: object
+      properties:
+        summary:
+          type: string
+        abnormalValues:
+          type: array
+          items:
+            type: object
+            properties:
+              parameter:
+                type: string
+              value:
+                type: string
+              normalRange:
+                type: string
+              status:
+                type: string
+                enum: [high, low, normal]
+            required:
+              - parameter
+              - value
+              - normalRange
+              - status
+        recommendations:
+          type: array
+          items:
+            type: string
+        urgencyLevel:
+          type: string
+          enum: [low, medium, high]
+      required:
+        - summary
+        - abnormalValues
+        - recommendations
+        - urgencyLevel
+
+    ChatbotInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        conversationHistory:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+            required:
+              - role
+              - content
+
+    ChatbotResponse:
+      type: object
+      properties:
+        response:
+          type: string
+        sources:
+          type: array
+          items:
+            type: string
+      required:
+        - response
+        - sources
