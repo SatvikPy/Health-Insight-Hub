@@ -120,7 +120,7 @@ export default function LandingPage() {
       </section>
 
       {/* Doctors */}
-      {doctorsData && doctorsData.data.length > 0 && (
+      {Array.isArray(doctorsData?.data) && doctorsData.data.length > 0 && (
         <section className="py-20 px-6 bg-muted/30">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
